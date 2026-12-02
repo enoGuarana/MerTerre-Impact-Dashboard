@@ -1,45 +1,60 @@
-# 🌊 MerTerre Impact Dashboard
+# MerTerre · Operações de limpeza
 
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://merterre-impact-dashboard.streamlit.app/)
-![Python](https://img.shields.io/badge/python-3670A0?style=flat&logo=python&logoColor=ffdd54)
-![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
+Aplicação operacional local em Streamlit, com registros persistentes em SQLite, validação e métricas calculadas. Projeto independente de voluntariado/prototipagem; os dados de demonstração não são resultados oficiais de uma ONG.
 
-Prototype dashboard built as a volunteer during a visit to Marseille, to show the NGO **MerTerre** how its *Zéro Déchet Sauvage* / *Adopt'1 Spot* data could be explored on a map.
+## Problema atendido
 
-**▶ Live demo:** https://merterre-impact-dashboard.streamlit.app/
+Planejar limpezas, registrar pesagens concluídas, corrigir operações e explorar os pontos geográficos por data, resíduo e situação.
 
-> **Scope:** this is a proof of concept. The five locations and waste figures in `app.py` are illustrative sample data, not MerTerre's official records.
+## Fluxo funcional
 
-## What it shows
+1. Em **Registrar / corrigir**, preencha e salve a operação. A seleção superior permite corrigir um registro existente.
+2. Para cadastrar outra operação, use **Iniciar outro registro**. Repetir o envio do mesmo formulário não duplica o registro.
+3. Em **Visão de impacto**, filtre por período, local/oficina, tipo/tema e etapa quando disponível.
+4. Exporte o recorte em CSV. Nos projetos de coleta, baixe o modelo, importe o CSV e confirme a prévia. Lotes inválidos não gravam parcialmente; reimportações idênticas são ignoradas.
+5. **Explorar demonstração** abre exemplos identificados, desativa edição e nunca os grava no banco operacional.
 
-- **Interactive map (Folium):** adopted spots around Marseille and Les Calanques, colour-coded by status (adopted, action scheduled, needs action), with a popup per location.
-- **Waste breakdown (Plotly):** kilograms collected per location, coloured by main waste type (plastic, glass, metal, cigarette butts).
-- **Tablet-friendly layout:** a single wide page meant to be opened in the field.
+## Métricas e origem
 
-## Run locally
+Kg removidos em ações concluídas; número de ações concluídas; número de ações planejadas; produtividade (kg/horas totais de trabalho da equipe nas ações concluídas). Planejamentos não contam como resíduos removidos.
 
-```bash
-git clone https://github.com/enoGuarana/MerTerre-Impact-Dashboard
-cd MerTerre-Impact-Dashboard
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-streamlit run app.py
+Fonte: registros locais informados pelo operador; sem verificação independente. Campo `updated_at` guarda a última alteração em UTC. Cada indicador respeita os filtros. Nos painéis de coleta, a variação compara dois períodos contíguos de igual duração; ausência de base positiva é mostrada como indisponível. Ausência de registros não prova ausência de atividade.
+
+## Executar
+
+Validado com Python 3.14. Recomendado Python 3.12+.
+
+```powershell
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt
+.venv/Scripts/python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-## Project structure
+Abra o endereço local exibido no terminal (normalmente http://127.0.0.1:8501).
 
-| File | Purpose |
-|---|---|
-| `app.py` | Streamlit app: sample data, map and chart |
-| `ProjetoMERTERRE.ipynb` | Exploration notebook |
-| `requirements.txt` | Dependencies (Streamlit, Pandas, Folium, streamlit-folium, Plotly) |
+## Dados e limites de implantação
 
-## Next steps
+O banco inicia vazio em `data/operations.sqlite3`, relativo ao projeto. `APP_DB` permite configurar outro caminho. Faça backup com o aplicativo parado. Dados, bancos e ambientes locais estão excluídos do Git. Correções substituem o registro atual; ainda não existe histórico completo de auditoria.
 
-- Load real collection data from a CSV or the NGO's export instead of the embedded sample.
-- Filters by date, waste type and status.
-- Aggregated indicators (total kg, spots adopted over time).
+Uso previsto: operador local em dispositivo controlado. Antes de disponibilizar para uma equipe ou pela internet, implementar autenticação, autorização, armazenamento persistente gerenciado e política de backup/retenção. Não há confirmação de implantação em produção.
 
-## License
+O mapa usa coordenadas informadas pelo operador. As amostras de Marselha só aparecem no modo demonstração. O mapa-base depende de internet; cadastro, armazenamento e exportação funcionam localmente. A versão implantada no Streamlit não é atualizada por estas alterações locais.
 
-MIT
+## Telas reais da implementação
+
+Capturas com dados **fictícios** do modo demonstração:
+
+![Painel desktop](docs/screenshots/dashboard-desktop.png)
+
+![Registro e correção](docs/screenshots/registro-desktop.png)
+
+[Painel no celular](docs/screenshots/dashboard-mobile.png)
+
+## Verificação
+
+```powershell
+.venv/Scripts/python -m pip install -r requirements-dev.txt
+.venv/Scripts/python -m pytest -q
+```
+
+Testes de persistência, reenvio, correção, atomicidade de lote, valores não finitos, datas futuras, fórmulas de métricas, exportação CSV e fluxo Streamlit. No atelier, também validação e armazenamento de imagens. Testes usam banco temporário.
