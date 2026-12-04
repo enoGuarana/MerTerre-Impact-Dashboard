@@ -2,6 +2,12 @@
 
 Aplicação operacional local em Streamlit, com registros persistentes em SQLite, validação e métricas calculadas. Projeto independente de voluntariado/prototipagem; os dados de demonstração não são resultados oficiais de uma ONG.
 
+> **At a glance**  
+> Plan cleanup events, record completed weigh-ins and explore locations on an interactive map. This local Streamlit prototype uses SQLite and distinguishes scheduled work from measured waste removal.  
+> [Open the dashboard screenshots](docs/screenshots/dashboard-desktop.png) · [View the mobile layout](docs/screenshots/dashboard-mobile.png) · [Try the hosted demo](https://merterre-impact-dashboard.streamlit.app/) · [Run locally](#executar)
+
+**Evidence & limits:** Displayed demo records are fictional. Coordinates and weights are operator-entered; the public Streamlit deployment may not include the latest repository changes.
+
 ## Problema atendido
 
 Planejar limpezas, registrar pesagens concluídas, corrigir operações e explorar os pontos geográficos por data, resíduo e situação.
