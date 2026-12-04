@@ -1,34 +1,25 @@
-# MerTerre · Operações de limpeza
+# MerTerre · Cleanup planning and measured waste
 
-Aplicação operacional local em Streamlit, com registros persistentes em SQLite, validação e métricas calculadas. Projeto independente de voluntariado/prototipagem; os dados de demonstração não são resultados oficiais de uma ONG.
+> **The problem:** Plan cleanups, log completed weigh-ins and inspect locations on a map. The app separates scheduled actions from completed work.
+>
+> **See it:** [Desktop dashboard](docs/screenshots/dashboard-desktop.png) · [Record screen](docs/screenshots/record-desktop.png) · [Mobile dashboard](docs/screenshots/dashboard-mobile.png) · [Source code](https://github.com/enoGuarana/MerTerre-Impact-Dashboard)
 
-> **At a glance**  
-> Plan cleanup events, record completed weigh-ins and explore locations on an interactive map. This local Streamlit prototype uses SQLite and distinguishes scheduled work from measured waste removal.  
-> [Open the dashboard screenshots](docs/screenshots/dashboard-desktop.png) · [View the mobile layout](docs/screenshots/dashboard-mobile.png) · [Try the hosted demo](https://merterre-impact-dashboard.streamlit.app/) · [Run locally](#executar)
+## What works
 
-**Evidence & limits:** Displayed demo records are fictional. Coordinates and weights are operator-entered; the public Streamlit deployment may not include the latest repository changes.
+- Add and correct records in a local Streamlit interface backed by SQLite.
+- Filter by date and relevant operational fields; export the current selection to CSV.
+- Switch to **Explore demo** to inspect fictional examples without writing them to the operational database.
+- Duplicate submissions are ignored. CSV imports, where available, are validated as a batch before saving.
 
-## Problema atendido
+## Metrics and evidence
 
-Planejar limpezas, registrar pesagens concluídas, corrigir operações e explorar os pontos geográficos por data, resíduo e situação.
+Kilograms removed in completed actions, number of completed actions, planned actions and kilograms per team work hour. Indicators follow the selected date and filters and reflect the current record state. They are calculated from local operator-entered data; there is no independent organizational audit. A missing record does not prove that no activity occurred.
 
-## Fluxo funcional
+**Limits:** Coordinates and weights are entered by an operator. Demo data is fictional, not official NGO impact. The hosted Streamlit demo may lag behind this repository.
 
-1. Em **Registrar / corrigir**, preencha e salve a operação. A seleção superior permite corrigir um registro existente.
-2. Para cadastrar outra operação, use **Iniciar outro registro**. Repetir o envio do mesmo formulário não duplica o registro.
-3. Em **Visão de impacto**, filtre por período, local/oficina, tipo/tema e etapa quando disponível.
-4. Exporte o recorte em CSV. Nos projetos de coleta, baixe o modelo, importe o CSV e confirme a prévia. Lotes inválidos não gravam parcialmente; reimportações idênticas são ignoradas.
-5. **Explorar demonstração** abre exemplos identificados, desativa edição e nunca os grava no banco operacional.
+## Run locally
 
-## Métricas e origem
-
-Kg removidos em ações concluídas; número de ações concluídas; número de ações planejadas; produtividade (kg/horas totais de trabalho da equipe nas ações concluídas). Planejamentos não contam como resíduos removidos.
-
-Fonte: registros locais informados pelo operador; sem verificação independente. Campo `updated_at` guarda a última alteração em UTC. Cada indicador respeita os filtros. Nos painéis de coleta, a variação compara dois períodos contíguos de igual duração; ausência de base positiva é mostrada como indisponível. Ausência de registros não prova ausência de atividade.
-
-## Executar
-
-Validado com Python 3.14. Recomendado Python 3.12+.
+Python 3.12+ is recommended. Validated on Python 3.14.
 
 ```powershell
 python -m venv .venv
@@ -36,31 +27,29 @@ python -m venv .venv
 .venv/Scripts/python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-Abra o endereço local exibido no terminal (normalmente http://127.0.0.1:8501).
+Open the local URL printed by Streamlit, usually http://127.0.0.1:8501. The database starts empty at `data/operations.sqlite3`. Set `APP_DB` to use another path; back up the database with the app stopped.
 
-## Dados e limites de implantação
+## Data handling and next steps
 
-O banco inicia vazio em `data/operations.sqlite3`, relativo ao projeto. `APP_DB` permite configurar outro caminho. Faça backup com o aplicativo parado. Dados, bancos e ambientes locais estão excluídos do Git. Correções substituem o registro atual; ainda não existe histórico completo de auditoria.
+The map tiles require internet access. Data entry, local storage and CSV export work locally. This is a local operator prototype. Shared or internet use still requires authentication, role-based access, managed persistence, backups and a retention policy. No production deployment is confirmed.
 
-Uso previsto: operador local em dispositivo controlado. Antes de disponibilizar para uma equipe ou pela internet, implementar autenticação, autorização, armazenamento persistente gerenciado e política de backup/retenção. Não há confirmação de implantação em produção.
+The [historical notebook prototype](impact-prototype.ipynb) uses fictional English-language data. The Streamlit app above is the maintained operational prototype.
 
-O mapa usa coordenadas informadas pelo operador. As amostras de Marselha só aparecem no modo demonstração. O mapa-base depende de internet; cadastro, armazenamento e exportação funcionam localmente. A versão implantada no Streamlit não é atualizada por estas alterações locais.
+## Screens
 
-## Telas reais da implementação
+The screenshots use **fictional demo records**:
 
-Capturas com dados **fictícios** do modo demonstração:
+![Desktop impact dashboard](docs/screenshots/dashboard-desktop.png)
 
-![Painel desktop](docs/screenshots/dashboard-desktop.png)
+![Add or edit record](docs/screenshots/record-desktop.png)
 
-![Registro e correção](docs/screenshots/registro-desktop.png)
+[Mobile dashboard](docs/screenshots/dashboard-mobile.png)
 
-[Painel no celular](docs/screenshots/dashboard-mobile.png)
-
-## Verificação
+## Run the existing checks
 
 ```powershell
 .venv/Scripts/python -m pip install -r requirements-dev.txt
 .venv/Scripts/python -m pytest -q
 ```
 
-Testes de persistência, reenvio, correção, atomicidade de lote, valores não finitos, datas futuras, fórmulas de métricas, exportação CSV e fluxo Streamlit. No atelier, também validação e armazenamento de imagens. Testes usam banco temporário.
+The checks cover persistence, duplicate submissions, corrections, atomic imports, date and numeric validation, metric formulas, CSV export and the Streamlit flow. The workshop app also checks image validation and storage. Test databases are temporary.
